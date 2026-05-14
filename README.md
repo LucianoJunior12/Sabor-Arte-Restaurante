@@ -23,6 +23,3 @@ Landing page profissional para o restaurante **Sabor & Arte**, com design elegan
 1. Clone o repositório
 2. Abra o arquivo `index.html` no navegador
 
-## 📬 Contato
-
-- Instagram: [@saborearterestaurante](https://instagram.com/saborearterestaurante)
