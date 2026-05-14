@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SABOR & ARTE &mdash; Restaurante</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        *, ::before, ::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; scroll-padding-top:80px; }
+        body {
+            font-family:'Inter',sans-serif; color:#1a1a1a;
+            background:#fcfaf7; overflow-x:hidden;
+        }
+        h1,h2,h3,h4 { font-family:'Playfair Display',serif; }
+        .container { max-width:1200px; margin:0 auto; padding:0 24px; }
+        .section { padding:100px 0; }
+        .text-center { text-align:center; }
+
+        .reveal { opacity:0; transform:translateY(50px); transition:all 0.8s cubic-bezier(0.16,1,0.3,1); }
+        .reveal.visible { opacity:1; transform:translateY(0); }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position:fixed; top:0; width:100%; z-index:1000;
+            padding:22px 0; transition:all 0.4s;
+        }
+        .navbar.scrolled {
+            background:rgba(252,250,247,0.97); backdrop-filter:blur(20px);
+            padding:12px 0; box-shadow:0 1px 30px rgba(0,0,0,0.06);
+        }
+        .navbar .container { display:flex; justify-content:space-between; align-items:center; }
+        .logo { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; color:#fff; letter-spacing:1px; transition:color 0.3s; }
+        .navbar.scrolled .logo { color:#1a1a1a; }
+        .logo i { color:#c0392b; margin-right:4px; }
+        .nav-links { display:flex; gap:35px; list-style:none; align-items:center; }
+        .nav-links a {
+            text-decoration:none; color:#fff; font-weight:400; font-size:0.85rem;
+            letter-spacing:1px; text-transform:uppercase; transition:color 0.3s; position:relative;
+        }
+        .navbar.scrolled .nav-links a { color:#1a1a1a; }
+        .nav-links a::after {
+            content:''; position:absolute; bottom:-6px; left:0;
+            width:0; height:1px; background:#c0392b; transition:width 0.4s;
+        }
+        .nav-links a:hover::after { width:100%; }
+        .nav-links a:hover { color:#c0392b; }
+        .nav-cta {
+            padding:10px 28px; background:#c0392b; color:#fff !important;
+            border-radius:50px; text-transform:none !important; transition:all 0.3s !important;
+        }
+        .nav-cta::after { display:none !important; }
+        .nav-cta:hover { background:#a93226 !important; transform:translateY(-2px); }
+        .hamburger { display:none; background:none; border:none; font-size:1.5rem; color:#fff; cursor:pointer; z-index:1001; padding:8px; }
+        .navbar.scrolled .hamburger { color:#1a1a1a; }
+        .mobile-overlay {
+            position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:999;
+            opacity:0; visibility:hidden; transition:all 0.3s;
+        }
+        .mobile-overlay.active { opacity:1; visibility:visible; }
+
+        /* ===== HERO ===== */
+        .hero {
+            height:100vh; min-height:700px;
+            background:linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 100%),
+                       url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1920') center/cover;
+            display:flex; align-items:center; justify-content:center;
+            position:relative; overflow:hidden;
+        }
+        .hero-overlay {
+            position:absolute; inset:0;
+            background:radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.2) 100%);
+        }
+        .hero-content { text-align:center; color:#fff; max-width:800px; padding:0 20px; position:relative; z-index:2; }
+        .hero-tag {
+            display:inline-flex; align-items:center; gap:12px;
+            font-size:0.8rem; letter-spacing:3px; text-transform:uppercase;
+            margin-bottom:24px; color:rgba(255,255,255,0.8);
+        }
+        .hero-tag::before, .hero-tag::after {
+            content:''; width:40px; height:1px; background:rgba(255,255,255,0.3);
+        }
+        .hero h1 {
+            font-size:5rem; line-height:1.05; margin-bottom:16px;
+            animation:fadeUp 1s ease 0.1s both;
+        }
+        .hero h1 span { color:#c0392b; }
+        .hero p {
+            font-size:1.1rem; opacity:0.85; line-height:1.8;
+            margin-bottom:40px; max-width:550px; margin-left:auto; margin-right:auto;
+            animation:fadeUp 1s ease 0.2s both;
+        }
+        .hero-buttons { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; animation:fadeUp 1s ease 0.3s both; }
+        .btn-primary {
+            display:inline-flex; align-items:center; gap:10px;
+            padding:16px 40px; background:#c0392b; color:#fff;
+            text-decoration:none; border-radius:50px; font-weight:600;
+            transition:all 0.4s; border:2px solid #c0392b;
+        }
+        .btn-primary:hover { background:transparent; color:#fff; transform:translateY(-3px); box-shadow:0 20px 40px rgba(192,57,43,0.25); }
+        .btn-outline {
+            display:inline-flex; align-items:center; gap:10px;
+            padding:16px 40px; border:2px solid rgba(255,255,255,0.5); color:#fff;
+            text-decoration:none; border-radius:50px; font-weight:500;
+            transition:all 0.4s;
+        }
+        .btn-outline:hover { background:#fff; color:#1a1a1a; border-color:#fff; transform:translateY(-3px); }
+        .hero-scroll {
+            position:absolute; bottom:40px; left:50%; transform:translateX(-50%);
+            color:#fff; text-align:center; font-size:0.7rem; letter-spacing:2px; text-transform:uppercase;
+            animation:fadeUp 1s ease 0.6s both;
+        }
+        .hero-scroll i { display:block; margin-top:8px; font-size:1rem; animation:scrollBounce 2s infinite; }
+        @keyframes scrollBounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(8px); } }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(40px); } to { opacity:1; transform:translateY(0); } }
+
+        /* ===== AMBIENTE ===== */
+        .ambient-grid {
+            display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:50px;
+        }
+        .ambient-grid img {
+            width:100%; height:300px; object-fit:cover; border-radius:12px;
+            transition:transform 0.6s ease;
+        }
+        .ambient-grid img:hover { transform:scale(1.03); }
+        .ambient-grid img:first-child { grid-column:span 2; }
+
+        /* ===== DESTAQUE ===== */
+        .section-tag {
+            display:inline-block; font-size:0.8rem; letter-spacing:3px;
+            text-transform:uppercase; color:#c0392b; margin-bottom:12px;
+        }
+        .section-title { font-size:3rem; line-height:1.2; margin-bottom:16px; }
+        .section-sub { color:#777; font-size:1.05rem; max-width:600px; line-height:1.7; }
+
+        .highlight-box {
+            display:grid; grid-template-columns:1fr 1fr; gap:60px;
+            align-items:center; margin-top:60px; background:#fff;
+            border-radius:24px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,0.06);
+        }
+        .highlight-image { height:500px; overflow:hidden; }
+        .highlight-image img { width:100%; height:100%; object-fit:cover; transition:transform 0.8s; }
+        .highlight-box:hover .highlight-image img { transform:scale(1.05); }
+        .highlight-text { padding:60px; }
+        .highlight-text .chef {
+            display:flex; align-items:center; gap:16px; margin:24px 0;
+            padding-top:24px; border-top:1px solid #f0f0f0;
+        }
+        .highlight-text .chef img { width:56px; height:56px; border-radius:50%; object-fit:cover; }
+        .highlight-text .chef strong { display:block; }
+        .highlight-text .chef span { font-size:0.85rem; color:#999; }
+
+        /* ===== MENU ===== */
+        .menu-categories {
+            display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:40px 0;
+        }
+        .menu-cat-btn {
+            padding:12px 28px; border:1px solid #ddd; background:#fff;
+            border-radius:50px; font-size:0.85rem; cursor:pointer;
+            transition:all 0.3s; font-weight:500;
+        }
+        .menu-cat-btn:hover, .menu-cat-btn.active { background:#1a1a1a; color:#fff; border-color:#1a1a1a; }
+        .menu-grid {
+            display:grid; grid-template-columns:repeat(auto-fill, minmax(340px,1fr)); gap:24px;
+        }
+        .menu-item {
+            display:flex; gap:20px; background:#fff; padding:20px;
+            border-radius:16px; box-shadow:0 2px 15px rgba(0,0,0,0.04);
+            transition:all 0.4s; cursor:pointer;
+        }
+        .menu-item:hover { transform:translateY(-4px); box-shadow:0 10px 30px rgba(0,0,0,0.08); }
+        .menu-item img {
+            width:100px; height:100px; border-radius:12px; object-fit:cover; flex-shrink:0;
+        }
+        .menu-item-info { flex:1; }
+        .menu-item-info h4 { font-family:'Inter',sans-serif; font-size:1rem; font-weight:600; margin-bottom:4px; }
+        .menu-item-info .desc { color:#888; font-size:0.85rem; line-height:1.5; margin-bottom:8px; }
+        .menu-item-info .meta { display:flex; justify-content:space-between; align-items:center; }
+        .menu-item-info .price { font-weight:700; color:#c0392b; font-size:1.15rem; }
+        .menu-item-info .tag { font-size:0.7rem; color:#999; text-transform:uppercase; letter-spacing:1px; }
+
+        /* ===== CHEF ===== */
+        .chef-section {
+            background:linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color:#fff; overflow:hidden;
+        }
+        .chef-grid {
+            display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;
+        }
+        .chef-image { position:relative; }
+        .chef-image img { width:100%; border-radius:24px; }
+        .chef-image::before {
+            content:''; position:absolute; top:-15px; left:-15px;
+            width:100%; height:100%; border:2px solid #c0392b; border-radius:24px; z-index:-1;
+        }
+        .chef-info h2 { font-size:2.8rem; margin-bottom:16px; }
+        .chef-info p { color:#aaa; line-height:1.8; margin-bottom:20px; }
+        .chef-sign { font-family:'Playfair Display',serif; font-size:1.5rem; color:#c0392b; font-style:italic; }
+
+        /* ===== RESERVA ===== */
+        .reserve-section { background:#fff; }
+        .reserve-grid {
+            display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;
+        }
+        .reserve-info h2 { font-size:2.8rem; }
+        .reserve-info .hours { margin-top:30px; }
+        .reserve-info .hours li {
+            display:flex; justify-content:space-between; padding:12px 0;
+            border-bottom:1px solid #f0f0f0; list-style:none; color:#555;
+        }
+        .reserve-info .hours li span:last-child { font-weight:600; color:#1a1a1a; }
+        .reserve-form {
+            background:#fcfaf7; padding:40px; border-radius:24px;
+            box-shadow:0 20px 60px rgba(0,0,0,0.06);
+        }
+        .reserve-form h3 { font-size:1.5rem; margin-bottom:24px; }
+        .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .form-grid .full { grid-column:span 2; }
+        .form-grid label { font-size:0.8rem; font-weight:600; color:#555; display:block; margin-bottom:4px; }
+        .form-grid input, .form-grid select, .form-grid textarea {
+            width:100%; padding:12px 16px; border:1px solid #ddd;
+            border-radius:10px; font-size:0.95rem; outline:none; transition:border-color 0.3s;
+            font-family:'Inter',sans-serif; background:#fff;
+        }
+        .form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { border-color:#c0392b; }
+        .form-grid textarea { resize:vertical; min-height:100px; }
+        .btn-submit {
+            width:100%; padding:16px; background:#c0392b; color:#fff;
+            border:none; border-radius:12px; font-weight:600; font-size:1rem;
+            cursor:pointer; transition:all 0.3s; margin-top:8px;
+        }
+        .btn-submit:hover { background:#a93226; transform:translateY(-2px); }
+
+        /* ===== DEPOIMENTOS ===== */
+        .testimonials-grid {
+            display:grid; grid-template-columns:repeat(auto-fill, minmax(320px,1fr)); gap:30px; margin-top:50px;
+        }
+        .testimonial-card {
+            background:#fff; padding:36px; border-radius:20px;
+            box-shadow:0 5px 25px rgba(0,0,0,0.04); position:relative;
+        }
+        .testimonial-card::before {
+            content:'"'; font-family:'Playfair Display',serif;
+            font-size:5rem; color:#c0392b; opacity:0.1;
+            position:absolute; top:16px; right:24px; line-height:1;
+        }
+        .testimonial-stars { color:#c0392b; margin-bottom:16px; font-size:0.85rem; }
+        .testimonial-text { color:#555; line-height:1.8; margin-bottom:20px; font-style:italic; }
+        .testimonial-author { display:flex; align-items:center; gap:14px; }
+        .testimonial-author img { width:44px; height:44px; border-radius:50%; object-fit:cover; }
+        .author-name { font-weight:600; font-size:0.9rem; }
+        .author-title { font-size:0.8rem; color:#999; }
+
+        /* ===== GALERIA ===== */
+        .gallery-grid {
+            display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:50px;
+        }
+        .gallery-grid a {
+            position:relative; overflow:hidden; border-radius:8px;
+            aspect-ratio:1; display:block;
+        }
+        .gallery-grid img { width:100%; height:100%; object-fit:cover; transition:transform 0.6s ease; }
+        .gallery-grid a:hover img { transform:scale(1.1); }
+        .gallery-overlay {
+            position:absolute; inset:0;
+            background:rgba(192,57,43,0.85);
+            display:flex; align-items:center; justify-content:center;
+            opacity:0; transition:opacity 0.4s; color:#fff; font-size:1.5rem;
+        }
+        .gallery-grid a:hover .gallery-overlay { opacity:1; }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background:#1a1a1a; color:#fff; padding:80px 0 30px; margin-top:0;
+        }
+        .footer-grid {
+            display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:50px; margin-bottom:50px;
+        }
+        .footer-brand .logo { color:#fff; font-size:1.5rem; }
+        .footer-brand p { color:#888; line-height:1.8; margin-top:20px; max-width:300px; }
+        .footer-social { display:flex; gap:12px; margin-top:24px; }
+        .footer-social a {
+            width:42px; height:42px; border:1px solid rgba(255,255,255,0.1);
+            border-radius:50%; display:flex; align-items:center; justify-content:center;
+            color:#888; text-decoration:none; transition:all 0.3s;
+        }
+        .footer-social a:hover { background:#c0392b; color:#fff; border-color:#c0392b; }
+        .footer-col h4 {
+            font-family:'Inter',sans-serif;
+            font-size:0.85rem; text-transform:uppercase; letter-spacing:1px;
+            margin-bottom:24px; color:#c0392b;
+        }
+        .footer-col ul { list-style:none; }
+        .footer-col ul li { margin-bottom:12px; }
+        .footer-col ul a { color:#888; text-decoration:none; transition:color 0.3s; }
+        .footer-col ul a:hover { color:#fff; }
+        .footer-col p { color:#888; margin-bottom:8px; font-size:0.9rem; }
+        .footer-bottom {
+            padding-top:30px; border-top:1px solid rgba(255,255,255,0.05);
+            display:flex; justify-content:space-between; align-items:center;
+            color:#555; font-size:0.85rem; flex-wrap:wrap; gap:16px;
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position:fixed; bottom:30px; left:50%;
+            transform:translateX(-50%) translateY(100px);
+            background:#1a1a1a; color:#fff; padding:16px 32px;
+            border-radius:12px; z-index:3000; font-weight:500;
+            box-shadow:0 10px 40px rgba(0,0,0,0.2);
+            transition:transform 0.5s cubic-bezier(0.16,1,0.3,1);
+        }
+        .toast.show { transform:translateX(-50%) translateY(0); }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width:1024px) {
+            .footer-grid { grid-template-columns:1fr 1fr; }
+            .highlight-box { grid-template-columns:1fr; }
+            .highlight-image { height:350px; }
+            .reserve-grid { grid-template-columns:1fr; }
+        }
+        @media (max-width:768px) {
+            .hamburger { display:block; }
+            .hero { background-attachment:scroll; }
+            .hero h1 { font-size:2.6rem; }
+            .hero-buttons .btn-primary, .hero-buttons .btn-outline { width:100%; justify-content:center; }
+            .nav-links {
+                position:fixed; top:0; right:-100%;
+                width:75%; max-width:350px; height:100vh;
+                background:#fff; flex-direction:column;
+                padding:80px 40px; gap:20px;
+                transition:right 0.5s ease; box-shadow:-10px 0 40px rgba(0,0,0,0.1);
+                align-items:flex-start;
+            }
+            .nav-links.active { right:0; }
+            .nav-links a { color:#1a1a1a; }
+            .hero h1 { font-size:3rem; }
+            .section-title { font-size:2.2rem; }
+            .ambient-grid { grid-template-columns:1fr; }
+            .ambient-grid img:first-child { grid-column:span 1; }
+            .ambient-grid img { height:220px; }
+            .chef-grid { grid-template-columns:1fr; }
+            .gallery-grid { grid-template-columns:repeat(2,1fr); }
+            .form-grid { grid-template-columns:1fr; }
+            .form-grid .full { grid-column:span 1; }
+            .footer-grid { grid-template-columns:1fr; }
+            .footer-bottom { flex-direction:column; text-align:center; }
+        }
+        @media (max-width:480px) {
+            .hero h1 { font-size:2.2rem; }
+            .hero { min-height:600px; }
+            .menu-grid { grid-template-columns:1fr; }
+            .menu-item { flex-direction:column; align-items:flex-start; }
+            .menu-item img { width:100%; height:180px; }
+            .reserve-form { padding:24px; }
+            .form-grid input, .form-grid select, .form-grid textarea { font-size:1rem; padding:14px; }
+            .section { padding:60px 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+    <div class="container">
+        <div class="logo"><i class="fas fa-utensils"></i> SABOR & ARTE</div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home">Inicio</a></li>
+            <li><a href="#menu">Cardapio</a></li>
+            <li><a href="#chef">Chef</a></li>
+            <li><a href="#reserva">Reserva</a></li>
+            <li><a href="#reserva" class="nav-cta"><i class="fas fa-calendar-check"></i> Reservar Mesa</a></li>
+        </ul>
+        <button class="hamburger" onclick="toggleMenu()"><i class="fas fa-bars" id="hamburgerIcon"></i></button>
+    </div>
+</nav>
+<div class="mobile-overlay" id="mobileOverlay" onclick="toggleMenu()"></div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="hero-tag">Fine Dining & Experiencia Unica</div>
+        <h1>Onde o Sabor<br>Encontra a <span>Arte</span></h1>
+        <p>Uma experiencia gastronomica que combina ingredientes selecionados, tecnicas ancestrais e apresentacao contemporanea.</p>
+        <div class="hero-buttons">
+            <a href="#reserva" class="btn-primary"><i class="fas fa-calendar-check"></i> Reservar Mesa</a>
+            <a href="#menu" class="btn-outline"><i class="fas fa-utensils"></i> Ver Cardapio</a>
+        </div>
+    </div>
+    <div class="hero-scroll">
+        <span>Descubra</span>
+        <i class="fas fa-chevron-down"></i>
+    </div>
+</section>
+
+<!-- MARQUEE -->
+<div style="background:#c0392b; color:#fff; padding:14px 0; overflow:hidden; white-space:nowrap;">
+    <div style="display:inline-flex; gap:60px; animation:marquee 20s linear infinite;">
+        <span><i class="fas fa-star"></i> Aberto todos os dias</span>
+        <span><strong>Happy Hour</strong> 17h as 19h</span>
+        <span><i class="fas fa-wine-glass-alt"></i> Carta de vinhos premiada</span>
+        <span><strong>Chef</strong> Luca Bianchi</span>
+        <span><i class="fas fa-leaf"></i> Opcoes vegetarianas</span>
+        <span><i class="fas fa-music"></i> Musica ao vivo sexta/sabado</span>
+        <span style="opacity:0.4;">&mdash;&mdash;&mdash;</span>
+        <span><i class="fas fa-star"></i> Aberto todos os dias</span>
+        <span><strong>Happy Hour</strong> 17h as 19h</span>
+        <span><i class="fas fa-wine-glass-alt"></i> Carta de vinhos premiada</span>
+        <span><strong>Chef</strong> Luca Bianchi</span>
+        <span><i class="fas fa-leaf"></i> Opcoes vegetarianas</span>
+        <span><i class="fas fa-music"></i> Musica ao vivo sexta/sabado</span>
+    </div>
+</div>
+<style>
+    @keyframes marquee {
+        0% { transform:translateX(0); }
+        100% { transform:translateX(-50%); }
+    }
+</style>
+
+<!-- AMBIENTE -->
+<section class="section">
+    <div class="container">
+        <div class="text-center reveal">
+            <div class="section-tag">O Espaco</div>
+            <h2 class="section-title">Nosso Ambiente</h2>
+            <p class="section-sub" style="margin:0 auto;">Um espaco pensado para proporcionar momentos inesqueciveis, do jantar intimo a celebracao especial.</p>
+        </div>
+        <div class="ambient-grid reveal">
+            <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800" alt="Interior" loading="lazy">
+            <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=400" alt="Mesa posta" loading="lazy">
+            <img src="https://images.unsplash.com/photo-1559329007-40df8a9345d8?w=400" alt="Bar" loading="lazy">
+            <img src="https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=400" alt="Cozinha" loading="lazy">
+            <img src="https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?w=400" alt="Salao" loading="lazy">
+        </div>
+    </div>
+</section>
+
+<!-- DESTAQUE -->
+<section class="section" style="background:#fff;">
+    <div class="container">
+        <div class="highlight-box reveal">
+            <div class="highlight-image">
+                <img src="https://images.unsplash.com/photo-1574484284002-952d92456975?w=800" alt="Prato especial" loading="lazy">
+            </div>
+            <div class="highlight-text">
+                <div class="section-tag">Experiencia</div>
+                <h2 class="section-title" style="font-size:2.2rem;">Um Menu Criado Com <span style="color:#c0392b;">Paixao</span></h2>
+                <p style="color:#666;line-height:1.8;">Cada prato e uma obra de arte. Selecionamos os melhores ingredientes sazonais, muitos diretamente de produtores locais, para criar combinacoes que surpreendem e encantam.</p>
+                <p style="color:#666;line-height:1.8;margin-top:16px;">Nosso menu muda conforme as estacoes, garantindo sempre o frescor e a qualidade que nossos clientes merecem.</p>
+                <div class="chef">
+                    <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=100" alt="Chef">
+                    <div>
+                        <strong>Luca Bianchi</strong>
+                        <span>Chef Executivo</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MENU -->
+<section class="section" id="menu">
+    <div class="container">
+        <div class="text-center reveal">
+            <div class="section-tag">Cardapio</div>
+            <h2 class="section-title">Nossos Pratos</h2>
+            <p class="section-sub" style="margin:0 auto;">Uma curadoria de sabores que celebra a gastronomia italiana com toques brasileiros</p>
+        </div>
+        <div class="menu-categories reveal" id="menuCategories">
+            <button class="menu-cat-btn active" data-cat="todos">Todos</button>
+            <button class="menu-cat-btn" data-cat="entradas">Entradas</button>
+            <button class="menu-cat-btn" data-cat="principais">Principais</button>
+            <button class="menu-cat-btn" data-cat="sobremesas">Sobremesas</button>
+            <button class="menu-cat-btn" data-cat="bebidas">Bebidas</button>
+        </div>
+        <div class="menu-grid" id="menuGrid"></div>
+    </div>
+</section>
+
+<!-- CHEF -->
+<section class="chef-section section" id="chef">
+    <div class="container">
+        <div class="chef-grid reveal">
+            <div class="chef-image">
+                <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=600" alt="Chef Luca Bianchi" loading="lazy">
+            </div>
+            <div class="chef-info">
+                <div class="section-tag" style="color:#c0392b;">Nosso Chef</div>
+                <h2>Luca Bianchi</h2>
+                <p>Com mais de 20 anos de experiencia em alguns dos melhores restaurantes da Italia e da America Latina, o Chef Luca Bianchi traz para o Sabor & Arte uma cozinha que honra a tradicao e abraca a inovacao.</p>
+                <p>Formado pelo Instituto de Artes Culinarias de Bologna, Luca ja comandou cozinhas em Milao, Paris e Sao Paulo. Sua filosofia: transformar ingredientes simples em experiencias extraordinarias.</p>
+                <div class="chef-sign">Luca Bianchi</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- RESERVA -->
+<section class="section reserve-section" id="reserva">
+    <div class="container">
+        <div class="reserve-grid reveal">
+            <div class="reserve-info">
+                <div class="section-tag">Reserva</div>
+                <h2>Garanta Sua Mesa</h2>
+                <p style="color:#666;line-height:1.7;margin:20px 0;">Facilite sua visita reservando com antecedencia. Aceitamos grupos de ate 12 pessoas.</p>
+                <ul class="hours">
+                    <li><span>Segunda a Quinta</span><span>12:00 - 15:00 | 19:00 - 23:00</span></li>
+                    <li><span>Sexta e Sabado</span><span>12:00 - 16:00 | 19:00 - 00:00</span></li>
+                    <li><span>Domingo</span><span>12:00 - 17:00</span></li>
+                </ul>
+                <p style="margin-top:24px;color:#888;"><i class="fas fa-phone" style="color:#c0392b;"></i> Reservas tambem por: (11) 4000-1234</p>
+            </div>
+            <div class="reserve-form">
+                <h3>Formulario de Reserva</h3>
+                <form onsubmit="reserveTable(event)">
+                    <div class="form-grid">
+                        <div>
+                            <label>Nome</label>
+                            <input type="text" required placeholder="Seu nome">
+                        </div>
+                        <div>
+                            <label>E-mail</label>
+                            <input type="email" required placeholder="seu@email.com">
+                        </div>
+                        <div>
+                            <label>Telefone</label>
+                            <input type="tel" required placeholder="(11) 99999-9999">
+                        </div>
+                        <div>
+                            <label>Pessoas</label>
+                            <select required>
+                                <option value="">Selecione</option>
+                                <option>1 pessoa</option>
+                                <option>2 pessoas</option>
+                                <option>3 pessoas</option>
+                                <option>4 pessoas</option>
+                                <option>5 pessoas</option>
+                                <option>6+ pessoas</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Data</label>
+                            <input type="date" required>
+                        </div>
+                        <div>
+                            <label>Horario</label>
+                            <select required>
+                                <option value="">Selecione</option>
+                                <option>12:00</option>
+                                <option>12:30</option>
+                                <option>13:00</option>
+                                <option>13:30</option>
+                                <option>19:00</option>
+                                <option>19:30</option>
+                                <option>20:00</option>
+                                <option>20:30</option>
+                                <option>21:00</option>
+                            </select>
+                        </div>
+                        <div class="full">
+                            <label>Observacoes</label>
+                            <textarea placeholder="Alergias, ocasiao especial, preferencias..."></textarea>
+                        </div>
+                        <div class="full">
+                            <button type="submit" class="btn-submit"><i class="fas fa-calendar-check"></i> Confirmar Reserva</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- DEPOIMENTOS -->
+<section class="section">
+    <div class="container">
+        <div class="text-center reveal">
+            <div class="section-tag">Depoimentos</div>
+            <h2 class="section-title">O Que Nossos Convidados Dizem</h2>
+        </div>
+        <div class="testimonials-grid">
+            <div class="testimonial-card reveal">
+                <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                <p class="testimonial-text">&ldquo;Uma experiencia gastronomica inesquecivel! O risoto de trufas estava divino e o atendimento e impecavel.&rdquo;</p>
+                <div class="testimonial-author">
+                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100" alt="Cliente">
+                    <div>
+                        <div class="author-name">Fernanda Oliveira</div>
+                        <div class="author-title">Cliente desde 2022</div>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card reveal">
+                <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                <p class="testimonial-text">&ldquo;Ambiente sofisticado, musica ao vivo e uma carta de vinhos de dar agua na boca. Perfeito para um jantar.&rdquo;</p>
+                <div class="testimonial-author">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" alt="Cliente">
+                    <div>
+                        <div class="author-name">Ricardo Almeida</div>
+                        <div class="author-title">Cliente desde 2023</div>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card reveal">
+                <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                <p class="testimonial-text">&ldquo;O couvert de azeite trufado ja vale a visita. A sobremesa de pistache entao... surreal! Chef Luca e um genio.&rdquo;</p>
+                <div class="testimonial-author">
+                    <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100" alt="Cliente">
+                    <div>
+                        <div class="author-name">Marina Santos</div>
+                        <div class="author-title">Cliente desde 2021</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- GALERIA -->
+<section class="section" style="background:#fff;padding-bottom:0;">
+    <div class="container">
+        <div class="text-center reveal">
+            <div class="section-tag">@saborearte</div>
+            <h2 class="section-title">Siga-nos no Instagram</h2>
+            <p class="section-sub" style="margin:0 auto;">Marque @saborearte para aparecer por aqui</p>
+        </div>
+    </div>
+    <div class="gallery-grid reveal">
+        <a href="#"><img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400" alt="Food" loading="lazy"><div class="gallery-overlay"><i class="fab fa-instagram"></i></div></a>
+        <a href="#"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400" alt="Food" loading="lazy"><div class="gallery-overlay"><i class="fab fa-instagram"></i></div></a>
+        <a href="#"><img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400" alt="Food" loading="lazy"><div class="gallery-overlay"><i class="fab fa-instagram"></i></div></a>
+        <a href="#"><img src="https://images.unsplash.com/photo-1551218808-94e220e084d2?w=400" alt="Food" loading="lazy"><div class="gallery-overlay"><i class="fab fa-instagram"></i></div></a>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <div class="logo"><i class="fas fa-utensils" style="color:#c0392b;"></i> SABOR & ARTE</div>
+                <p>Gastronomia premium em Sao Paulo. Uma experiencia que aquece o paladar e encanta a alma.</p>
+                <div class="footer-social">
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-yelp"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Links</h4>
+                <ul>
+                    <li><a href="#home">Inicio</a></li>
+                    <li><a href="#menu">Cardapio</a></li>
+                    <li><a href="#chef">Chef</a></li>
+                    <li><a href="#reserva">Reserva</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Horarios</h4>
+                <ul>
+                    <li><a href="#">Seg-Qui: 12h-15h | 19h-23h</a></li>
+                    <li><a href="#">Sex-Sab: 12h-16h | 19h-00h</a></li>
+                    <li><a href="#">Dom: 12h-17h</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contato</h4>
+                <p><i class="fas fa-phone" style="color:#c0392b;"></i> (11) 4000-1234</p>
+                <p><i class="fas fa-envelope" style="color:#c0392b;"></i> contato@saborearte.com</p>
+                <p><i class="fas fa-map-marker-alt" style="color:#c0392b;"></i> Rua Oscar Freire, 500 - SP</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Sabor & Arte. Todos os direitos reservados.</p>
+            <p>Feito com <i class="fas fa-heart" style="color:#c0392b;"></i> em Sao Paulo</p>
+        </div>
+    </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== MENU DATA =====
+const menuItems = [
+    { id:1, name:"Bruschetta Classica", category:"entradas", desc:"Pao artesanal, tomate confit, manjericao fresco e azeite trufado", price:34.90, img:"https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?w=200" },
+    { id:2, name:"Carpaccio de File Mignon", category:"entradas", desc:"Laminas finas, rucula, lascas de parmesao e molho mostarda", price:49.90, img:"https://images.unsplash.com/photo-1544025162-d76694265947?w=200" },
+    { id:3, name:"Risoto de Funghi Porcini", category:"principais", desc:"Arroz arboreo, cogumelos porcini, parmesao envelhecido e trufa", price:79.90, img:"https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=200" },
+    { id:4, name:"Filet ao Molho Madeira", category:"principais", desc:"File mignon grelhado, molho madeira, pure de batata trufado e legumes", price:89.90, img:"https://images.unsplash.com/photo-1600891964092-4316c288032e?w=200" },
+    { id:5, name:"Salmao Grelhado", category:"principais", desc:"Salmao fresco, crosta de ervas, risoto de limao siciliano e asparagus", price:84.90, img:"https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=200" },
+    { id:6, name:"Nhoque de Batata Doce", category:"principais", desc:"Nhoque artesanal, molho de queijo brie, nozes e salvia crocante", price:69.90, img:"https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=200" },
+    { id:7, name:"Tiramisu Classico", category:"sobremesas", desc:"Mascarpone, cafe espresso, cacau e licor. Nossa receita tradicional", price:39.90, img:"https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=200" },
+    { id:8, name:"Panna Cotta de Frutas Vermelhas", category:"sobremesas", desc:"Creme de baunilha com calda de frutas vermelhas e hortela", price:34.90, img:"https://images.unsplash.com/photo-1488477181946-6428a0291777?w=200" },
+    { id:9, name:"Petit Gateau", category:"sobremesas", desc:"Bolo de chocolate com centro derretido, sorvete de creme e morangos", price:42.90, img:"https://images.unsplash.com/photo-1624353365286-3f8d62daad51?w=200" },
+    { id:10, name:"Vinho da Casa (Taca)", category:"bebidas", desc:"Selecao do sommelier - tinto ou branco", price:29.90, img:"https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=200" },
+    { id:11, name:"Spritz Aperol", category:"bebidas", desc:"Classico drink italiano: Aperol, prosecco e soda", price:32.90, img:"https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=200" },
+    { id:12, name:"Suco Natural", category:"bebidas", desc:"Laranja, limada, maracuja ou abacaxi com hortela", price:16.90, img:"https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=200" },
+];
+
+// ===== RENDER =====
+function renderMenu(cat = 'todos') {
+    const grid = document.getElementById('menuGrid');
+    const filtered = cat === 'todos' ? menuItems : menuItems.filter(i => i.category === cat);
+    grid.innerHTML = filtered.map(item => `
+        <div class="menu-item">
+            <img src="${item.img}" alt="${item.name}" loading="lazy">
+            <div class="menu-item-info">
+                <h4>${item.name}</h4>
+                <div class="desc">${item.desc}</div>
+                <div class="meta">
+                    <span class="price">R$ ${item.price.toFixed(2).replace('.',',')}</span>
+                    <span class="tag">${item.category}</span>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ===== FILTER =====
+document.querySelectorAll('.menu-cat-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.menu-cat-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        renderMenu(this.dataset.cat);
+    });
+});
+
+// ===== RESERVA =====
+function reserveTable(e) {
+    e.preventDefault();
+    showToast('Reserva confirmada! Enviaremos a confirmacao por e-mail.');
+    e.target.reset();
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ===== MOBILE =====
+function toggleMenu() {
+    const nav = document.getElementById('navLinks');
+    const overlay = document.getElementById('mobileOverlay');
+    const icon = document.getElementById('hamburgerIcon');
+    nav.classList.toggle('active');
+    overlay.classList.toggle('active');
+    icon.className = nav.classList.contains('active') ? 'fas fa-times' : 'fas fa-bars';
+    document.body.style.overflow = nav.classList.contains('active') ? 'hidden' : '';
+}
+
+// ===== SCROLL REVEAL =====
+const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold:0.1, rootMargin:'0px 0px -50px 0px' });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ===== NAVBAR =====
+window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ===== CLOSE MOBILE ON CLICK =====
+document.querySelectorAll('.nav-links a').forEach(a => {
+    a.addEventListener('click', () => {
+        document.getElementById('navLinks').classList.remove('active');
+        document.getElementById('mobileOverlay').classList.remove('active');
+        document.getElementById('hamburgerIcon').className = 'fas fa-bars';
+        document.body.style.overflow = '';
+    });
+});
+
+// ===== SET MIN DATE =====
+const dateInput = document.querySelector('input[type="date"]');
+if (dateInput) dateInput.min = new Date().toISOString().split('T')[0];
+
+// ===== KEYBOARD =====
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.getElementById('navLinks').classList.contains('active')) {
+        toggleMenu();
+    }
+});
+
+// ===== INIT =====
+renderMenu();
+</script>
+</body>
+</html>
